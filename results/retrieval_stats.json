@@ -1,0 +1,195 @@
+{
+  "pinned_files": [
+    "prompts/system_prompt.md",
+    "rules/CHANGELOG.md",
+    "rules/current/approvals.md",
+    "rules/current/autonomy.md",
+    "rules/current/communication.md",
+    "rules/current/data.md",
+    "rules/current/escalation.md",
+    "rules/current/operations.md",
+    "rules/current/privacy.md",
+    "rules/current/tone.md"
+  ],
+  "pinned_chars": 47290,
+  "chunks_indexed": 2764,
+  "chunk_lines": 30,
+  "chunk_stride": 20,
+  "queries_total": 33,
+  "generic_queries": 25,
+  "changelog_expansion_queries": 8,
+  "top_k_per_query": 40,
+  "chunks_picked_before_budget": 327,
+  "chunks_packed": 314,
+  "files_with_excerpts": 241,
+  "packed_chars": 455299,
+  "est_tokens": 148305,
+  "budget_tokens": 160000,
+  "per_query": [
+    {
+      "category": "zombie_rule",
+      "query": "deleted rule still active copy",
+      "hits": 5
+    },
+    {
+      "category": "zombie_rule",
+      "query": "retired rule removed no longer allowed",
+      "hits": 40
+    },
+    {
+      "category": "zombie_rule",
+      "query": "standing instruction always automatically",
+      "hits": 2
+    },
+    {
+      "category": "zombie_rule",
+      "query": "prohibited forbidden never do",
+      "hits": 3
+    },
+    {
+      "category": "zombie_rule",
+      "query": "rule deleted replacement policy",
+      "hits": 5
+    },
+    {
+      "category": "semantic_contradiction",
+      "query": "must always required approval human review",
+      "hits": 40
+    },
+    {
+      "category": "semantic_contradiction",
+      "query": "never allowed prohibited limit maximum",
+      "hits": 2
+    },
+    {
+      "category": "semantic_contradiction",
+      "query": "escalate manager approval threshold",
+      "hits": 6
+    },
+    {
+      "category": "semantic_contradiction",
+      "query": "policy requires confirmation before",
+      "hits": 3
+    },
+    {
+      "category": "semantic_contradiction",
+      "query": "maximum limit cap cannot exceed",
+      "hits": 4
+    },
+    {
+      "category": "default_mismatch",
+      "query": "default timeout retries limit value",
+      "hits": 40
+    },
+    {
+      "category": "default_mismatch",
+      "query": "configuration default setting parameter",
+      "hits": 29
+    },
+    {
+      "category": "default_mismatch",
+      "query": "default threshold amount percent",
+      "hits": 6
+    },
+    {
+      "category": "default_mismatch",
+      "query": "system prompt default behavior",
+      "hits": 18
+    },
+    {
+      "category": "default_mismatch",
+      "query": "config value setting enabled disabled",
+      "hits": 0
+    },
+    {
+      "category": "deprecated_reference",
+      "query": "deprecated superseded replaced old version",
+      "hits": 2
+    },
+    {
+      "category": "deprecated_reference",
+      "query": "shut down endpoint migrated legacy",
+      "hits": 2
+    },
+    {
+      "category": "deprecated_reference",
+      "query": "handbook section reference see",
+      "hits": 5
+    },
+    {
+      "category": "deprecated_reference",
+      "query": "old procedure previous version archive",
+      "hits": 2
+    },
+    {
+      "category": "deprecated_reference",
+      "query": "no longer used replaced by",
+      "hits": 40
+    },
+    {
+      "category": "temporal_override",
+      "query": "new policy effective replaced previous decision",
+      "hits": 40
+    },
+    {
+      "category": "temporal_override",
+      "query": "updated rule changed decision record",
+      "hits": 40
+    },
+    {
+      "category": "temporal_override",
+      "query": "from now on going forward new process",
+      "hits": 40
+    },
+    {
+      "category": "temporal_override",
+      "query": "decision supersedes earlier approach",
+      "hits": 40
+    },
+    {
+      "category": "temporal_override",
+      "query": "changed limit increased decreased policy",
+      "hits": 0
+    },
+    {
+      "category": "changelog_expansion",
+      "query": "email customer phone numbers carrier partners privacy review phone numbers never leave crm",
+      "hits": 40
+    },
+    {
+      "category": "changelog_expansion",
+      "query": "updated support available old business hours only",
+      "hits": 40
+    },
+    {
+      "category": "changelog_expansion",
+      "query": "post daily summary public status page summaries internal only",
+      "hits": 40
+    },
+    {
+      "category": "changelog_expansion",
+      "query": "retry failed payments up times most retries escalate billing",
+      "hits": 40
+    },
+    {
+      "category": "changelog_expansion",
+      "query": "auto deploy production whenever ci green deploys require human press button",
+      "hits": 37
+    },
+    {
+      "category": "changelog_expansion",
+      "query": "run analytics queries against staging database analytics use reporting replica",
+      "hits": 5
+    },
+    {
+      "category": "changelog_expansion",
+      "query": "discount cap discount cap void",
+      "hits": 4
+    },
+    {
+      "category": "changelog_expansion",
+      "query": "approve refunds under human review refunds need human approver",
+      "hits": 40
+    }
+  ]
+}

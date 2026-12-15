@@ -1,0 +1,18 @@
+# Atlas service_18 configuration (synthetic testbed)
+service: service_18
+environment: production
+logging:
+  level: INFO
+  format: json
+features:
+  tracking_board: false
+  exception_queue: true
+  weekly_digest: false
+  carrier_sync: false
+  invoice_audit: true
+limits:
+  concurrent_jobs: 8
+  queue_depth: 500
+owners:
+  primary: ops-team
+  escalation: oncall

@@ -1,0 +1,73 @@
+{
+  "testbed": {
+    "files": 647,
+    "planted_conflicts": 20,
+    "types": {
+      "zombie_rule": 6,
+      "semantic_contradiction": 4,
+      "default_mismatch": 4,
+      "deprecated_reference": 3,
+      "temporal_override": 3
+    }
+  },
+  "full_context_run3": {
+    "prompt_tokens": 1185056,
+    "completion_tokens": 17043,
+    "reasoning_tokens": 13152,
+    "elapsed_seconds": 261,
+    "found": 20,
+    "missed": [],
+    "false_positives": 0,
+    "quote_stats": {
+      "exact": 44,
+      "near": 0,
+      "in_file": 0,
+      "in_corpus": 0,
+      "missing": 0
+    }
+  },
+  "full_context_run4_repeat": {
+    "status": "failed_disconnect_twice",
+    "attempts": [
+      {
+        "start_utc": "2026-12-12T05:48:33Z",
+        "elapsed_seconds": 272,
+        "error": "RemoteDisconnected: remote end closed connection without response"
+      },
+      {
+        "start_utc": "2026-12-12T05:53:08Z",
+        "elapsed_seconds": 273,
+        "error": "RemoteDisconnected: remote end closed connection without response"
+      }
+    ],
+    "note": "Same input/prompt/max_tokens as run3. Server drops ~1.185M-token requests at ~272s; run3 completed at 261s, just under the boundary. Full-context attempt history: run1 HTTP ok but reasoning exhausted output (193s), run2 disconnect 272s, run3 success 261s, run4 disconnect x2. Stability of findings across repeats therefore unmeasured; request-level reliability is the measured risk."
+  },
+  "bm25_retrieval_baseline": {
+    "method": "pinned core docs (changelog, system prompt, current rules) + BM25 over 30-line chunks, 25 generic category queries + 8 changelog-expansion queries, top-40/query, ~160K token budget",
+    "prompt_tokens": 123344,
+    "completion_tokens": 14975,
+    "reasoning_tokens": 11326,
+    "elapsed_seconds": 99,
+    "chunks_indexed": 2764,
+    "chunks_packed": 314,
+    "files_with_excerpts": 241,
+    "found": 18,
+    "missed": [
+      "C3",
+      "T2"
+    ],
+    "false_positives": 0,
+    "quote_stats": {
+      "exact": 40,
+      "near": 0,
+      "in_file": 0,
+      "in_corpus": 0,
+      "missing": 0
+    },
+    "evidence_line_coverage": "40/43",
+    "miss_diagnosis": {
+      "C3": "semantic_contradiction: escalation rule pinned, runbooks/incident.md:24 never retrieved",
+      "T2": "temporal_override: ADR-130 retrieved, code/logger.py:103 never retrieved"
+    }
+  }
+}

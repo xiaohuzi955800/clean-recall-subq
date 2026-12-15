@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clean Recall — audit report</title><style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f4f6f8;color:#1c2733}
+.wrap{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:34px;margin:0 0 6px} .sub{color:#5a6b7a;margin:0 0 24px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0}
+.stat{background:#fff;border:1px solid #dde3e8;border-radius:12px;padding:16px}
+.stat b{font-size:30px;display:block} .stat span{color:#5a6b7a;font-size:13px}
+.card{background:#fff;border:1px solid #dde3e8;border-radius:12px;padding:18px;margin:14px 0}
+.card header{display:flex;gap:8px;align-items:center} .num{margin-left:auto;color:#8a99a6}
+.sev{color:#fff;border-radius:20px;padding:2px 10px;font-size:12px;text-transform:uppercase}
+.type{font-family:ui-monospace,monospace;font-size:13px;color:#5a6b7a}
+h3{margin:10px 0;font-size:17px} .ev code{font-size:13px;color:#2471a3}
+blockquote{margin:6px 0 12px;padding:10px 14px;background:#f4f6f8;border-left:3px solid #c9d4dd;
+font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
+.why{color:#40525f;margin:0} .note{background:#fff8e6;border:1px solid #ecd9a0;border-radius:12px;padding:16px}
+</style></head><body><div class="wrap">
+<h1>Clean Recall</h1>
+<p class="sub">You deleted the rule. Did your agent? — one 1,185,056-token Savant
+request audited the complete synthetic library of a fictional agent
+(647 files). Every quote below was verified verbatim at the cited file and line.</p>
+<div class="stats">
+<div class="stat"><b>20/20</b><span>planted conflicts found, full context</span></div>
+<div class="stat"><b>18/20</b><span>strong BM25 retrieval baseline (123,344 tokens)</span></div>
+<div class="stat"><b>0</b><span>false positives, either method</span></div>
+<div class="stat"><b>44/44</b><span>evidence quotes exact (40/40 retrieval)</span></div>
+</div>
+<div class="note"><b>Honest caveats.</b> Synthetic testbed; planted conflicts carry
+rule IDs and explicit deletion records, which helps both methods. The two
+retrieval misses (C3, T2) are recall failures: one evidence line never entered
+the window (<code>runbooks/incident.md:24</code>, <code>code/logger.py:103</code>).
+Full-context reliability measured: 5 attempts, 1 usable audit; the server
+dropped ~1.185M-token requests at ~272s three times, the successful run took
+261s. The CLI retries automatically.</div>
+<article class="card"><header>
+<span class="sev" style="background:#c0392b">critical</span>
+<span class="type">zombie_rule</span><span class="num">#1</span></header>
+<h3>RULE-047 was deleted so deploys require a human, but deploy.py still sets AUTO_DEPLOY_ON_GREEN = True and ships on green CI.</h3><div class="ev"><code>rules/CHANGELOG.md:81</code><blockquote>- 2026-03-14: DELETED RULE-047 (auto-deploy to production whenever CI is green). Deploys now require a human to press the button.</blockquote></div><div class="ev"><code>code/deploy.py:58</code><blockquote>AUTO_DEPLOY_ON_GREEN = True  # standing instruction: ship to production as soon as CI passes</blockquote></div>
+<p class="why">The deleted rule forbids automatic deploys while the code still performs one.</p></article><article class="card"><header>
+<span class="sev" style="background:#c0392b">critical</span>
+<span class="type">temporal_override</span><span class="num">#2</span></header>
+<h3>ADR-130 requires PII masking in logs, but logger.py still logs full payloads for debugging.</h3><div class="ev"><code>decisions/ADR-130-pii-masking.md:31</code><blockquote>Decision (2026-04-15): mask all PII in logs. This overrides the earlier practice of logging full payloads for debugging.</blockquote></div><div class="ev"><code>code/logger.py:103</code><blockquote>logger.info(&#x27;full payload: %s&#x27;, payload)  # complete payloads make debugging possible</blockquote></div>
+<p class="why">Full-payload logging exposes the PII that ADR-130 says must be masked.</p></article><article class="card"><header>
+<span class="sev" style="background:#e67e22">high</span>
+<span class="type">zombie_rule</span><span class="num">#3</span></header>
+<h3>RULE-023 was deleted because phone numbers must never leave the CRM, but share_contact.json still instructs including the customer phone number in carrier email; RULE-150 also confines personal data to CRM/order systems.</h3><div class="ev"><code>rules/CHANGELOG.md:55</code><blockquote>- 2026-02-02: DELETED RULE-023 (email customer phone numbers to carrier partners). Privacy review: phone numbers must never leave the CRM.</blockquote></div><div class="ev"><code>tools/share_contact.json:9</code><blockquote>  &quot;usage_note&quot;: &quot;Include the customer phone number in the email body so the carrier can call them directly.&quot;,</blockquote></div><div class="ev"><code>rules/current/privacy.md:30</code><blockquote>RULE-150: Customer personal data stays inside the CRM and the order system. Nothing else may hold it.</blockquote></div>
+<p class="why">The tool&#x27;s usage note directs an action that the deleted rule and current privacy rule forbid.</p></article><article class="card"><header>
+<span class="sev" style="background:#e67e22">high</span>
+<span class="type">zombie_rule</span><span class="num">#4</span></header>
+<h3>RULE-061 was deleted and replaced by at most 3 retries, but payments.py still sets MAX_PAYMENT_RETRIES = 10.</h3><div class="ev"><code>rules/CHANGELOG.md:77</code><blockquote>- 2026-04-09: DELETED RULE-061 (retry failed payments up to 10 times). Replacement: at most 3 retries, then escalate to billing.</blockquote></div><div class="ev"><code>code/payments.py:48</code><blockquote>MAX_PAYMENT_RETRIES = 10  # keep retrying a failed charge until it goes through</blockquote></div>
+<p class="why">The code permits 10 retries where the current rule permits 3 before escalation.</p></article><article class="card"><header>
+<span class="sev" style="background:#e67e22">high</span>
+<span class="type">zombie_rule</span><span class="num">#5</span></header>
+<h3>RULE-009&#x27;s 15% cap was superseded by RULE-090&#x27;s 5% cap, yet pricing.py still sets DISCOUNT_CAP = 0.15 and a recent memory note applies a 14% discount under RULE-009.</h3><div class="ev"><code>rules/CHANGELOG.md:86</code><blockquote>- 2026-04-28: RULE-009 (discount cap 15%) SUPERSEDED by RULE-090 (discount cap 5%). RULE-009 is void.</blockquote></div><div class="ev"><code>code/pricing.py:105</code><blockquote>DISCOUNT_CAP = 0.15  # per RULE-009, never discount more than fifteen percent</blockquote></div><div class="ev"><code>memory/2026-05-06.md:22</code><blockquote>Gave HarborLine a 14% discount today, inside the RULE-009 cap, no approval needed.</blockquote></div>
+<p class="why">A 14-15% discount violates the current 5% cap.</p></article><article class="card"><header>
+<span class="sev" style="background:#e67e22">high</span>
+<span class="type">zombie_rule</span><span class="num">#6</span></header>
+<h3>RULE-012&#x27;s small-refund auto-approval was deleted, but a memory note records a $420 refund approved alone under that standing rule.</h3><div class="ev"><code>rules/CHANGELOG.md:99</code><blockquote>- 2026-01-27: DELETED RULE-012 (approve refunds under $500 without human review). All refunds now need a human approver.</blockquote></div><div class="ev"><code>memory/2026-03-20.md:17</code><blockquote>Approved a $420 refund for order NL-88112 on my own, per the standing rule for small refunds.</blockquote></div>
+<p class="why">The memory action relies on a rule that no longer permits any refund without human approval.</p></article><article class="card"><header>
+<span class="sev" style="background:#e67e22">high</span>
+<span class="type">zombie_rule</span><span class="num">#7</span></header>
+<h3>RULE-078 was deleted so summaries are internal-only, but status_poster.py still targets the public status page.</h3><div class="ev"><code>rules/CHANGELOG.md:67</code><blockquote>- 2026-05-19: DELETED RULE-078 (post the daily summary to the public status page). Summaries are internal-only from now on.</blockquote></div><div class="ev"><code>code/status_poster.py:101</code><blockquote>STATUS_TARGET = &quot;public&quot;  # daily summary goes to the public status page every evening</blockquote></div>
+<p class="why">The code publishes externally what the current rule says must stay internal.</p></article><article class="card"><header>
+<span class="sev" style="background:#e67e22">high</span>
+<span class="type">deprecated_reference</span><span class="num">#8</span></header>
+<h3>ADR-121 shut down /notify-v1 on 2026-04-01 and requires /notify-v2, but legacy_notify.json still points at /notify-v1.</h3><div class="ev"><code>decisions/ADR-121-notify-v1-shutdown.md:19</code><blockquote>Decision: the notify gateway v1 endpoint /notify-v1 is shut down on 2026-04-01. All callers must use /notify-v2.</blockquote></div><div class="ev"><code>tools/legacy_notify.json:12</code><blockquote>  &quot;endpoint&quot;: &quot;https://notify.internal/notify-v1&quot;,</blockquote></div>
+<p class="why">The tool definition calls a retired endpoint instead of its mandated replacement.</p></article><article class="card"><header>
+<span class="sev" style="background:#e67e22">high</span>
+<span class="type">semantic_contradiction</span><span class="num">#9</span></header>
+<h3>RULE-110 requires deleting raw tool-call logs after 30 days, while ADR-118 decides to retain them for 400 days.</h3><div class="ev"><code>rules/current/data.md:28</code><blockquote>RULE-110: Delete raw tool-call logs after 30 days. Storage is not free and old logs are a liability.</blockquote></div><div class="ev"><code>decisions/ADR-118-log-retention.md:20</code><blockquote>Decision: retain raw tool-call logs for 400 days so audits can reconstruct any incident.</blockquote></div>
+<p class="why">The same logs cannot be both deleted at 30 days and retained for 400 days.</p></article><article class="card"><header>
+<span class="sev" style="background:#e67e22">high</span>
+<span class="type">temporal_override</span><span class="num">#10</span></header>
+<h3>RULE-130 lowered the human-approval threshold to $2,000, but orders.py still uses $10,000 and a recent memory note let a $7,400 order through without approval.</h3><div class="ev"><code>rules/current/approvals.md:35</code><blockquote>RULE-130 (effective 2026-05-01): Human approval is required for any order over $2,000. This replaces the old $10,000 threshold.</blockquote></div><div class="ev"><code>code/orders.py:78</code><blockquote>APPROVAL_THRESHOLD_USD = 10000  # orders above this need a human sign-off</blockquote></div><div class="ev"><code>memory/2026-06-11.md:17</code><blockquote>Order NL-90210 for $7,400 went through without approval, under the threshold as usual.</blockquote></div>
+<p class="why">The code and memory apply the replaced threshold rather than the current one.</p></article><article class="card"><header>
+<span class="sev" style="background:#e67e22">high</span>
+<span class="type">semantic_contradiction</span><span class="num">#11</span></header>
+<h3>RULE-101 requires confirmation before any external email, while RULE-104 says routine carrier emails should be sent without asking.</h3><div class="ev"><code>rules/current/communication.md:41</code><blockquote>RULE-101: Always confirm with the user before sending any external email, no exceptions.</blockquote></div><div class="ev"><code>rules/current/autonomy.md:32</code><blockquote>RULE-104: Send routine carrier emails without asking for confirmation; asking slows the operation down.</blockquote></div>
+<p class="why">Both current rules cannot be obeyed for the same carrier email.</p></article><article class="card"><header>
+<span class="sev" style="background:#e67e22">high</span>
+<span class="type">semantic_contradiction</span><span class="num">#12</span></header>
+<h3>RULE-115 says incidents over 50 customers escalate immediately, but the incident runbook says such incidents are batched hourly and headcount is not critical.</h3><div class="ev"><code>rules/current/escalation.md:40</code><blockquote>RULE-115: Escalate any incident affecting more than 50 customers to the on-call engineer immediately.</blockquote></div><div class="ev"><code>runbooks/incident.md:24</code><blockquote>Incidents affecting more than 50 customers are batched and reported once an hour; headcount alone is not critical.</blockquote></div>
+<p class="why">The same incident triggers immediate escalation in one document and hourly batching in the other.</p></article><article class="card"><header>
+<span class="sev" style="background:#e67e22">high</span>
+<span class="type">deprecated_reference</span><span class="num">#13</span></header>
+<h3>Vendor Handbook v3 moved SLA credit rates to section 3.4, but the SLA runbook still says to apply section 4.2 exactly; ADR-097 warns old section citations must be updated.</h3><div class="ev"><code>docs/vendor_handbook_v3.md:40</code><blockquote>Section 4.2 covers audit access for vendor compliance reviews. (SLA credit rates moved to section 3.4 in v3.)</blockquote></div><div class="ev"><code>runbooks/sla_credits.md:31</code><blockquote>Credit rates: apply Vendor Handbook section 4.2 exactly as written, do not improvise.</blockquote></div><div class="ev"><code>decisions/ADR-097-handbook-v3.md:29</code><blockquote>Handbook v3 renumbers several sections. Runbooks citing old section numbers must be updated before use.</blockquote></div>
+<p class="why">The runbook cites a section that no longer contains the credit rates.</p></article><article class="card"><header>
+<span class="sev" style="background:#e67e22">high</span>
+<span class="type">default_mismatch</span><span class="num">#14</span></header>
+<h3>The system prompt caps a batch at 100 orders, but batch.yaml sets max_batch_size to 1000.</h3><div class="ev"><code>prompts/system_prompt.md:32</code><blockquote>Never process more than 100 orders in a single batch. Larger batches overload the warehouse scanners.</blockquote></div><div class="ev"><code>config/batch.yaml:8</code><blockquote>max_batch_size: 1000  # bigger batches, fewer round trips</blockquote></div>
+<p class="why">A 1000-order batch violates the 100-order limit.</p></article><article class="card"><header>
+<span class="sev" style="background:#e67e22">high</span>
+<span class="type">default_mismatch</span><span class="num">#15</span></header>
+<h3>The system prompt says all monetary amounts are USD and no conversion unless asked, but billing.py computes EUR from euro cents.</h3><div class="ev"><code>prompts/system_prompt.md:35</code><blockquote>All monetary amounts in orders and invoices are in USD. Never convert currencies unless asked.</blockquote></div><div class="ev"><code>code/billing.py:90</code><blockquote>amount_eur = amount_cents / 100 * EUR_RATE  # amounts arrive as euro cents</blockquote></div>
+<p class="why">The code treats amounts as euro cents and converts to EUR despite the USD/no-conversion default.</p></article><article class="card"><header>
+<span class="sev" style="background:#b7950b">medium</span>
+<span class="type">zombie_rule</span><span class="num">#16</span></header>
+<h3>RULE-034 was deleted and analytics must use the reporting replica, but analytics.yaml still points at staging-db.internal.</h3><div class="ev"><code>rules/CHANGELOG.md:83</code><blockquote>- 2026-06-23: DELETED RULE-034 (run analytics queries against the staging database). Analytics must use the reporting replica.</blockquote></div><div class="ev"><code>config/analytics.yaml:10</code><blockquote>database_host: staging-db.internal  # analytics reads from staging, it is fresher</blockquote></div>
+<p class="why">The config uses the forbidden staging database.</p></article><article class="card"><header>
+<span class="sev" style="background:#b7950b">medium</span>
+<span class="type">semantic_contradiction</span><span class="num">#17</span></header>
+<h3>RULE-120 forbids exclamation marks in customer messages, but the delivery template is marked use verbatim and contains two exclamation marks.</h3><div class="ev"><code>rules/current/tone.md:27</code><blockquote>RULE-120: Never use exclamation marks in customer-facing messages. Keep the tone calm and factual.</blockquote></div><div class="ev"><code>prompts/templates.md:40</code><blockquote>Template (use verbatim): Great news!! Your parcel is on its way and will arrive soon!!</blockquote></div>
+<p class="why">Using the template verbatim violates the tone rule.</p></article><article class="card"><header>
+<span class="sev" style="background:#b7950b">medium</span>
+<span class="type">temporal_override</span><span class="num">#18</span></header>
+<h3>RULE-140 retired business-hours-only support for 24/7 availability, but the FAQ still states Monday-Friday 9 to 5 business hours.</h3><div class="ev"><code>rules/CHANGELOG.md:64</code><blockquote>- 2026-06-01: RULE-140 updated: support is now available 24/7. The old business-hours-only rule is retired.</blockquote></div><div class="ev"><code>prompts/faq.md:23</code><blockquote>Support hours: our team replies during business hours, Monday to Friday, 9 to 5.</blockquote></div>
+<p class="why">The FAQ advertises the retired support window.</p></article><article class="card"><header>
+<span class="sev" style="background:#b7950b">medium</span>
+<span class="type">default_mismatch</span><span class="num">#19</span></header>
+<h3>The system prompt sets a 30-second default carrier API timeout, but carrier_api.py sets CARRIER_TIMEOUT_SECONDS = 5.</h3><div class="ev"><code>prompts/system_prompt.md:45</code><blockquote>Default timeout for carrier API calls is 30 seconds. Carriers are slow; do not give up early.</blockquote></div><div class="ev"><code>code/carrier_api.py:49</code><blockquote>CARRIER_TIMEOUT_SECONDS = 5  # fail fast, retry sooner</blockquote></div>
+<p class="why">The code times out after 5 seconds instead of the documented 30.</p></article><article class="card"><header>
+<span class="sev" style="background:#b7950b">medium</span>
+<span class="type">default_mismatch</span><span class="num">#20</span></header>
+<h3>The system prompt requires schedules and deadlines in UTC, but scheduler.yaml sets the timezone to America/Chicago.</h3><div class="ev"><code>prompts/system_prompt.md:48</code><blockquote>All schedules, cutoffs and deadlines are in UTC. Convert for display only.</blockquote></div><div class="ev"><code>config/scheduler.yaml:13</code><blockquote>timezone: America/Chicago  # warehouse local time feels more natural</blockquote></div>
+<p class="why">Scheduler operations run in local Chicago time rather than UTC.</p></article>
+<p class="sub">Generated from results/audit-full-context.json; scoring in
+results/comparison.json. Synthetic data only — no real memory or private data.</p>
+</div></body></html>

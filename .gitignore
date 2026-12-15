@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+corpus_packed.txt
+retrieval_packed.txt
+audit_input.txt
+retrieval_input.txt

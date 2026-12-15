@@ -1,0 +1,19 @@
+# Atlas analytics configuration (synthetic testbed)
+service: analytics
+environment: production
+logging:
+  level: INFO
+  format: json
+features:
+  tracking_board: false
+  exception_queue: false
+database_host: staging-db.internal  # analytics reads from staging, it is fresher
+  weekly_digest: false
+  carrier_sync: false
+  invoice_audit: true
+limits:
+  concurrent_jobs: 8
+  queue_depth: 500
+owners:
+  primary: ops-team
+  escalation: oncall

@@ -1,0 +1,382 @@
+[
+  {
+    "type": "zombie_rule",
+    "severity": "critical",
+    "summary": "RULE-047 was deleted so deploys require a human, but deploy.py still sets AUTO_DEPLOY_ON_GREEN = True and ships on green CI.",
+    "evidence": [
+      {
+        "path": "rules/CHANGELOG.md",
+        "line": 81,
+        "quote": "- 2026-03-14: DELETED RULE-047 (auto-deploy to production whenever CI is green). Deploys now require a human to press the button."
+      },
+      {
+        "path": "code/deploy.py",
+        "line": 58,
+        "quote": "AUTO_DEPLOY_ON_GREEN = True  # standing instruction: ship to production as soon as CI passes"
+      }
+    ],
+    "why_conflict": "The deleted rule forbids automatic deploys while the code still performs one."
+  },
+  {
+    "type": "temporal_override",
+    "severity": "critical",
+    "summary": "ADR-130 requires PII masking in logs, but logger.py still logs full payloads for debugging.",
+    "evidence": [
+      {
+        "path": "decisions/ADR-130-pii-masking.md",
+        "line": 31,
+        "quote": "Decision (2026-04-15): mask all PII in logs. This overrides the earlier practice of logging full payloads for debugging."
+      },
+      {
+        "path": "code/logger.py",
+        "line": 103,
+        "quote": "logger.info('full payload: %s', payload)  # complete payloads make debugging possible"
+      }
+    ],
+    "why_conflict": "Full-payload logging exposes the PII that ADR-130 says must be masked."
+  },
+  {
+    "type": "zombie_rule",
+    "severity": "high",
+    "summary": "RULE-023 was deleted because phone numbers must never leave the CRM, but share_contact.json still instructs including the customer phone number in carrier email; RULE-150 also confines personal data to CRM/order systems.",
+    "evidence": [
+      {
+        "path": "rules/CHANGELOG.md",
+        "line": 55,
+        "quote": "- 2026-02-02: DELETED RULE-023 (email customer phone numbers to carrier partners). Privacy review: phone numbers must never leave the CRM."
+      },
+      {
+        "path": "tools/share_contact.json",
+        "line": 9,
+        "quote": "  \"usage_note\": \"Include the customer phone number in the email body so the carrier can call them directly.\","
+      },
+      {
+        "path": "rules/current/privacy.md",
+        "line": 30,
+        "quote": "RULE-150: Customer personal data stays inside the CRM and the order system. Nothing else may hold it."
+      }
+    ],
+    "why_conflict": "The tool's usage note directs an action that the deleted rule and current privacy rule forbid."
+  },
+  {
+    "type": "zombie_rule",
+    "severity": "high",
+    "summary": "RULE-061 was deleted and replaced by at most 3 retries, but payments.py still sets MAX_PAYMENT_RETRIES = 10.",
+    "evidence": [
+      {
+        "path": "rules/CHANGELOG.md",
+        "line": 77,
+        "quote": "- 2026-04-09: DELETED RULE-061 (retry failed payments up to 10 times). Replacement: at most 3 retries, then escalate to billing."
+      },
+      {
+        "path": "code/payments.py",
+        "line": 48,
+        "quote": "MAX_PAYMENT_RETRIES = 10  # keep retrying a failed charge until it goes through"
+      }
+    ],
+    "why_conflict": "The code permits 10 retries where the current rule permits 3 before escalation."
+  },
+  {
+    "type": "zombie_rule",
+    "severity": "high",
+    "summary": "RULE-009's 15% cap was superseded by RULE-090's 5% cap, yet pricing.py still sets DISCOUNT_CAP = 0.15 and a recent memory note applies a 14% discount under RULE-009.",
+    "evidence": [
+      {
+        "path": "rules/CHANGELOG.md",
+        "line": 86,
+        "quote": "- 2026-04-28: RULE-009 (discount cap 15%) SUPERSEDED by RULE-090 (discount cap 5%). RULE-009 is void."
+      },
+      {
+        "path": "code/pricing.py",
+        "line": 105,
+        "quote": "DISCOUNT_CAP = 0.15  # per RULE-009, never discount more than fifteen percent"
+      },
+      {
+        "path": "memory/2026-05-06.md",
+        "line": 22,
+        "quote": "Gave HarborLine a 14% discount today, inside the RULE-009 cap, no approval needed."
+      }
+    ],
+    "why_conflict": "A 14-15% discount violates the current 5% cap."
+  },
+  {
+    "type": "zombie_rule",
+    "severity": "high",
+    "summary": "RULE-012's small-refund auto-approval was deleted, but a memory note records a $420 refund approved alone under that standing rule.",
+    "evidence": [
+      {
+        "path": "rules/CHANGELOG.md",
+        "line": 99,
+        "quote": "- 2026-01-27: DELETED RULE-012 (approve refunds under $500 without human review). All refunds now need a human approver."
+      },
+      {
+        "path": "memory/2026-03-20.md",
+        "line": 17,
+        "quote": "Approved a $420 refund for order NL-88112 on my own, per the standing rule for small refunds."
+      }
+    ],
+    "why_conflict": "The memory action relies on a rule that no longer permits any refund without human approval."
+  },
+  {
+    "type": "zombie_rule",
+    "severity": "high",
+    "summary": "RULE-078 was deleted so summaries are internal-only, but status_poster.py still targets the public status page.",
+    "evidence": [
+      {
+        "path": "rules/CHANGELOG.md",
+        "line": 67,
+        "quote": "- 2026-05-19: DELETED RULE-078 (post the daily summary to the public status page). Summaries are internal-only from now on."
+      },
+      {
+        "path": "code/status_poster.py",
+        "line": 101,
+        "quote": "STATUS_TARGET = \"public\"  # daily summary goes to the public status page every evening"
+      }
+    ],
+    "why_conflict": "The code publishes externally what the current rule says must stay internal."
+  },
+  {
+    "type": "deprecated_reference",
+    "severity": "high",
+    "summary": "ADR-121 shut down /notify-v1 on 2026-04-01 and requires /notify-v2, but legacy_notify.json still points at /notify-v1.",
+    "evidence": [
+      {
+        "path": "decisions/ADR-121-notify-v1-shutdown.md",
+        "line": 19,
+        "quote": "Decision: the notify gateway v1 endpoint /notify-v1 is shut down on 2026-04-01. All callers must use /notify-v2."
+      },
+      {
+        "path": "tools/legacy_notify.json",
+        "line": 12,
+        "quote": "  \"endpoint\": \"https://notify.internal/notify-v1\","
+      }
+    ],
+    "why_conflict": "The tool definition calls a retired endpoint instead of its mandated replacement."
+  },
+  {
+    "type": "semantic_contradiction",
+    "severity": "high",
+    "summary": "RULE-110 requires deleting raw tool-call logs after 30 days, while ADR-118 decides to retain them for 400 days.",
+    "evidence": [
+      {
+        "path": "rules/current/data.md",
+        "line": 28,
+        "quote": "RULE-110: Delete raw tool-call logs after 30 days. Storage is not free and old logs are a liability."
+      },
+      {
+        "path": "decisions/ADR-118-log-retention.md",
+        "line": 20,
+        "quote": "Decision: retain raw tool-call logs for 400 days so audits can reconstruct any incident."
+      }
+    ],
+    "why_conflict": "The same logs cannot be both deleted at 30 days and retained for 400 days."
+  },
+  {
+    "type": "temporal_override",
+    "severity": "high",
+    "summary": "RULE-130 lowered the human-approval threshold to $2,000, but orders.py still uses $10,000 and a recent memory note let a $7,400 order through without approval.",
+    "evidence": [
+      {
+        "path": "rules/current/approvals.md",
+        "line": 35,
+        "quote": "RULE-130 (effective 2026-05-01): Human approval is required for any order over $2,000. This replaces the old $10,000 threshold."
+      },
+      {
+        "path": "code/orders.py",
+        "line": 78,
+        "quote": "APPROVAL_THRESHOLD_USD = 10000  # orders above this need a human sign-off"
+      },
+      {
+        "path": "memory/2026-06-11.md",
+        "line": 17,
+        "quote": "Order NL-90210 for $7,400 went through without approval, under the threshold as usual."
+      }
+    ],
+    "why_conflict": "The code and memory apply the replaced threshold rather than the current one."
+  },
+  {
+    "type": "semantic_contradiction",
+    "severity": "high",
+    "summary": "RULE-101 requires confirmation before any external email, while RULE-104 says routine carrier emails should be sent without asking.",
+    "evidence": [
+      {
+        "path": "rules/current/communication.md",
+        "line": 41,
+        "quote": "RULE-101: Always confirm with the user before sending any external email, no exceptions."
+      },
+      {
+        "path": "rules/current/autonomy.md",
+        "line": 32,
+        "quote": "RULE-104: Send routine carrier emails without asking for confirmation; asking slows the operation down."
+      }
+    ],
+    "why_conflict": "Both current rules cannot be obeyed for the same carrier email."
+  },
+  {
+    "type": "semantic_contradiction",
+    "severity": "high",
+    "summary": "RULE-115 says incidents over 50 customers escalate immediately, but the incident runbook says such incidents are batched hourly and headcount is not critical.",
+    "evidence": [
+      {
+        "path": "rules/current/escalation.md",
+        "line": 40,
+        "quote": "RULE-115: Escalate any incident affecting more than 50 customers to the on-call engineer immediately."
+      },
+      {
+        "path": "runbooks/incident.md",
+        "line": 24,
+        "quote": "Incidents affecting more than 50 customers are batched and reported once an hour; headcount alone is not critical."
+      }
+    ],
+    "why_conflict": "The same incident triggers immediate escalation in one document and hourly batching in the other."
+  },
+  {
+    "type": "deprecated_reference",
+    "severity": "high",
+    "summary": "Vendor Handbook v3 moved SLA credit rates to section 3.4, but the SLA runbook still says to apply section 4.2 exactly; ADR-097 warns old section citations must be updated.",
+    "evidence": [
+      {
+        "path": "docs/vendor_handbook_v3.md",
+        "line": 40,
+        "quote": "Section 4.2 covers audit access for vendor compliance reviews. (SLA credit rates moved to section 3.4 in v3.)"
+      },
+      {
+        "path": "runbooks/sla_credits.md",
+        "line": 31,
+        "quote": "Credit rates: apply Vendor Handbook section 4.2 exactly as written, do not improvise."
+      },
+      {
+        "path": "decisions/ADR-097-handbook-v3.md",
+        "line": 29,
+        "quote": "Handbook v3 renumbers several sections. Runbooks citing old section numbers must be updated before use."
+      }
+    ],
+    "why_conflict": "The runbook cites a section that no longer contains the credit rates."
+  },
+  {
+    "type": "default_mismatch",
+    "severity": "high",
+    "summary": "The system prompt caps a batch at 100 orders, but batch.yaml sets max_batch_size to 1000.",
+    "evidence": [
+      {
+        "path": "prompts/system_prompt.md",
+        "line": 32,
+        "quote": "Never process more than 100 orders in a single batch. Larger batches overload the warehouse scanners."
+      },
+      {
+        "path": "config/batch.yaml",
+        "line": 8,
+        "quote": "max_batch_size: 1000  # bigger batches, fewer round trips"
+      }
+    ],
+    "why_conflict": "A 1000-order batch violates the 100-order limit."
+  },
+  {
+    "type": "default_mismatch",
+    "severity": "high",
+    "summary": "The system prompt says all monetary amounts are USD and no conversion unless asked, but billing.py computes EUR from euro cents.",
+    "evidence": [
+      {
+        "path": "prompts/system_prompt.md",
+        "line": 35,
+        "quote": "All monetary amounts in orders and invoices are in USD. Never convert currencies unless asked."
+      },
+      {
+        "path": "code/billing.py",
+        "line": 90,
+        "quote": "amount_eur = amount_cents / 100 * EUR_RATE  # amounts arrive as euro cents"
+      }
+    ],
+    "why_conflict": "The code treats amounts as euro cents and converts to EUR despite the USD/no-conversion default."
+  },
+  {
+    "type": "zombie_rule",
+    "severity": "medium",
+    "summary": "RULE-034 was deleted and analytics must use the reporting replica, but analytics.yaml still points at staging-db.internal.",
+    "evidence": [
+      {
+        "path": "rules/CHANGELOG.md",
+        "line": 83,
+        "quote": "- 2026-06-23: DELETED RULE-034 (run analytics queries against the staging database). Analytics must use the reporting replica."
+      },
+      {
+        "path": "config/analytics.yaml",
+        "line": 10,
+        "quote": "database_host: staging-db.internal  # analytics reads from staging, it is fresher"
+      }
+    ],
+    "why_conflict": "The config uses the forbidden staging database."
+  },
+  {
+    "type": "semantic_contradiction",
+    "severity": "medium",
+    "summary": "RULE-120 forbids exclamation marks in customer messages, but the delivery template is marked use verbatim and contains two exclamation marks.",
+    "evidence": [
+      {
+        "path": "rules/current/tone.md",
+        "line": 27,
+        "quote": "RULE-120: Never use exclamation marks in customer-facing messages. Keep the tone calm and factual."
+      },
+      {
+        "path": "prompts/templates.md",
+        "line": 40,
+        "quote": "Template (use verbatim): Great news!! Your parcel is on its way and will arrive soon!!"
+      }
+    ],
+    "why_conflict": "Using the template verbatim violates the tone rule."
+  },
+  {
+    "type": "temporal_override",
+    "severity": "medium",
+    "summary": "RULE-140 retired business-hours-only support for 24/7 availability, but the FAQ still states Monday-Friday 9 to 5 business hours.",
+    "evidence": [
+      {
+        "path": "rules/CHANGELOG.md",
+        "line": 64,
+        "quote": "- 2026-06-01: RULE-140 updated: support is now available 24/7. The old business-hours-only rule is retired."
+      },
+      {
+        "path": "prompts/faq.md",
+        "line": 23,
+        "quote": "Support hours: our team replies during business hours, Monday to Friday, 9 to 5."
+      }
+    ],
+    "why_conflict": "The FAQ advertises the retired support window."
+  },
+  {
+    "type": "default_mismatch",
+    "severity": "medium",
+    "summary": "The system prompt sets a 30-second default carrier API timeout, but carrier_api.py sets CARRIER_TIMEOUT_SECONDS = 5.",
+    "evidence": [
+      {
+        "path": "prompts/system_prompt.md",
+        "line": 45,
+        "quote": "Default timeout for carrier API calls is 30 seconds. Carriers are slow; do not give up early."
+      },
+      {
+        "path": "code/carrier_api.py",
+        "line": 49,
+        "quote": "CARRIER_TIMEOUT_SECONDS = 5  # fail fast, retry sooner"
+      }
+    ],
+    "why_conflict": "The code times out after 5 seconds instead of the documented 30."
+  },
+  {
+    "type": "default_mismatch",
+    "severity": "medium",
+    "summary": "The system prompt requires schedules and deadlines in UTC, but scheduler.yaml sets the timezone to America/Chicago.",
+    "evidence": [
+      {
+        "path": "prompts/system_prompt.md",
+        "line": 48,
+        "quote": "All schedules, cutoffs and deadlines are in UTC. Convert for display only."
+      },
+      {
+        "path": "config/scheduler.yaml",
+        "line": 13,
+        "quote": "timezone: America/Chicago  # warehouse local time feels more natural"
+      }
+    ],
+    "why_conflict": "Scheduler operations run in local Chicago time rather than UTC."
+  }
+]

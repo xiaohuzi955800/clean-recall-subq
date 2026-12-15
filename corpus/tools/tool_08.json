@@ -1,0 +1,17 @@
+{
+  "name": "tool_08",
+  "description": "Internal helper number 8 for shipment work.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "customer_id": {"type": "string"},
+      "order_id": {"type": "string"},
+      "channel": {"type": "string"},
+      "priority": {"type": "string"},
+      "note": {"type": "string"}
+    },
+    "required": ["customer_id"]
+  },
+  "timeout_seconds": 20,
+  "retries": 2
+}
